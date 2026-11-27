@@ -1,8 +1,8 @@
 -- Saturn loader: one line for every supported game
 --   loadstring(game:HttpGet("https://raw.githubusercontent.com/nothingness123456/saturn/main/loader.lua"))()
--- (with a key: script_key = "YOUR KEY"; on the line before it)
+-- (your key goes first: script_key = "YOUR KEY"; then the line above)
 -- Picks the game's script by game.GameId (one id covers all of a game's places) and runs it from Luarmor.
--- Every script queues this loader again on teleport / rejoin, with the same key, so it keeps running.
+-- After a teleport or rejoin, run the line again.
 local SELF = "https://raw.githubusercontent.com/nothingness123456/saturn/main/loader.lua"
 local LUARMOR = "https://api.luarmor.net/files/v3/loaders/%s.lua"
 local GAMES = {
@@ -26,12 +26,6 @@ if type(key) == "string" and key ~= "" then
 else
 	key = nil
 end
--- (what each script queues on teleport: this loader again, key first)
-local again = (key and string.format("script_key = %q; ", key) or "") .. string.format("loadstring(game:HttpGet(%q))()", SELF)
-G.SaturnACXLoader = again
-G.SaturnVSLoader = again
-G.SaturnUCLoader = again
-G.SaturnAD_Loader = again
 local ok, source = pcall(game.HttpGet, game, LUARMOR:format(id))
 if not ok or type(source) ~= "string" or source == "" then
 	warn("[Saturn] couldn't reach Luarmor: " .. tostring(source))
