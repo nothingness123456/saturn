@@ -1,20 +1,22 @@
 -- Saturn loader: one line for every supported game
 --   loadstring(game:HttpGet("https://raw.githubusercontent.com/nothingness123456/saturn/main/loader.lua"))()
 -- Picks the game's script by game.GameId (one id covers all of a game's places) and runs it from Luarmor.
--- Keys: Luarmor's key check library (sdkapi-public.luarmor.net/library.lua): a saved / preset key is checked
--- and used; otherwise a small key box asks for one ("Get key" copies the key link). A good key is saved in the
--- executor's workspace (saturn_key.txt), so after a teleport or rejoin the line just runs.
-local GET_KEY_LINK = "" -- the Luarmor key link (https://ads.luarmor.net/get_key?for=...): shown by "Get key"
+-- Keys: Luarmor's key check library (sdkapi-public.luarmor.net/library.lua). A saved / preset key is checked
+-- and used; otherwise a Saturn window (the same UI library as the menu) asks for one. A good key is saved in
+-- the executor's workspace (saturn_key.txt), so after a teleport or rejoin the line just runs.
+local GET_KEY_LINK = "" -- the Luarmor key link (https://ads.luarmor.net/get_key?for=...): copied by "Get key"
 local KEY_FILE = "saturn_key.txt"
+local LIBRARY_LOADER = "https://raw.githubusercontent.com/tntntnv2-afk/saturn-/main/loader.lua"
+local LIBRARY_CACHE = "Saturn/library_cache.lua"
 local GAMES = {
-	[10778033190] = "1a81b0221817c78571e047c159f88c8a", -- Anime Champions X
-	[7174773198] = "c68850d3eaf4c4180744efd24d93ecc0", -- Vox Seas
-	[10419211403] = "5aed8a35edc9e5e61cb7c03ac11cd62a", -- Unbound Cultivation
-	[2655311011] = "a903a3ae5752b16a7c45c62a0f9487b8", -- Anime Dimensions
-	[2493491482] = "a903a3ae5752b16a7c45c62a0f9487b8", -- Anime Dimensions (raid lobby)
+	[10778033190] = { "1a81b0221817c78571e047c159f88c8a", "Anime Champions X" },
+	[7174773198] = { "c68850d3eaf4c4180744efd24d93ecc0", "Vox Seas" },
+	[10419211403] = { "5aed8a35edc9e5e61cb7c03ac11cd62a", "Unbound Cultivation" },
+	[2655311011] = { "a903a3ae5752b16a7c45c62a0f9487b8", "Anime Dimensions" },
+	[2493491482] = { "a903a3ae5752b16a7c45c62a0f9487b8", "Anime Dimensions" },
 }
-local id = GAMES[game.GameId]
-if not id then
+local entry = GAMES[game.GameId]
+if not entry then
 	warn("[Saturn] this game isn't supported (GameId " .. tostring(game.GameId) .. ")")
 	return
 end
@@ -26,7 +28,7 @@ if not okLib or type(api) ~= "table" then
 	warn("[Saturn] couldn't reach Luarmor: " .. tostring(api))
 	return
 end
-api.script_id = id
+api.script_id = entry[1]
 
 local MESSAGES = {
 	KEY_VALID = "Key accepted",
@@ -36,8 +38,11 @@ local MESSAGES = {
 	KEY_INCORRECT = "That key doesn't exist",
 	KEY_INVALID = "That's not a valid key",
 }
+local function clean(key)
+	return (tostring(key or ""):gsub("%s", ""))
+end
 local function check(key)
-	key = tostring(key or ""):gsub("%s", "")
+	key = clean(key)
 	if key == "" then
 		return false, "Paste your key first"
 	end
@@ -48,7 +53,7 @@ local function check(key)
 	return result.code == "KEY_VALID", MESSAGES[result.code] or tostring(result.message or result.code)
 end
 local function start(key)
-	key = tostring(key):gsub("%s", "")
+	key = clean(key)
 	script_key = key
 	G.script_key = key
 	pcall(writefile, KEY_FILE, key)
@@ -64,124 +69,83 @@ if (type(saved) ~= "string" or saved == "") and type(isfile) == "function" then
 	end
 end
 if type(saved) == "string" and saved ~= "" then
-	local valid = check(saved)
-	if valid then
+	if check(saved) then
 		start(saved)
 		return
 	end
 	pcall(delfile, KEY_FILE)
 end
 
--- the key box
-local parent = (type(gethui) == "function" and gethui()) or game:GetService("CoreGui")
-local gui = Instance.new("ScreenGui")
-gui.Name = "SaturnKey"
-gui.ResetOnSpawn = false
-gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-pcall(function()
-	gui.Parent = parent
-end)
-if not gui.Parent then
-	gui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
-end
-local PURPLE = Color3.fromRGB(150, 80, 255)
-local function corner(object, radius)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radius)
-	c.Parent = object
-end
-local frame = Instance.new("Frame")
-frame.Size = UDim2.fromOffset(340, 190)
-frame.Position = UDim2.fromScale(0.5, 0.5)
-frame.AnchorPoint = Vector2.new(0.5, 0.5)
-frame.BackgroundColor3 = Color3.fromRGB(18, 16, 26)
-frame.Active = true
-frame.Draggable = true
-frame.Parent = gui
-corner(frame, 10)
-local stroke = Instance.new("UIStroke")
-stroke.Color = PURPLE
-stroke.Thickness = 1.5
-stroke.Parent = frame
-local function label(text, y, size, color, bold)
-	local l = Instance.new("TextLabel")
-	l.BackgroundTransparency = 1
-	l.Size = UDim2.new(1, -32, 0, size + 6)
-	l.Position = UDim2.fromOffset(16, y)
-	l.Font = bold and Enum.Font.GothamBold or Enum.Font.Gotham
-	l.TextSize = size
-	l.TextColor3 = color
-	l.TextXAlignment = Enum.TextXAlignment.Left
-	l.TextWrapped = true
-	l.Text = text
-	l.Parent = frame
-	return l
-end
-label("Saturn", 12, 20, Color3.new(1, 1, 1), true)
-label("Enter your key to continue", 38, 13, Color3.fromRGB(170, 165, 190), false)
-local box = Instance.new("TextBox")
-box.Size = UDim2.new(1, -32, 0, 34)
-box.Position = UDim2.fromOffset(16, 64)
-box.BackgroundColor3 = Color3.fromRGB(30, 27, 42)
-box.TextColor3 = Color3.new(1, 1, 1)
-box.PlaceholderText = "Paste key here"
-box.PlaceholderColor3 = Color3.fromRGB(110, 105, 130)
-box.Font = Enum.Font.Gotham
-box.TextSize = 14
-box.ClearTextOnFocus = false
-box.Text = ""
-box.Parent = frame
-corner(box, 6)
-local status = label("", 104, 12, Color3.fromRGB(255, 120, 140), false)
-local function button(text, x, primary)
-	local b = Instance.new("TextButton")
-	b.Size = UDim2.new(0.5, -22, 0, 34)
-	b.Position = UDim2.new(x, x == 0 and 16 or 6, 0, 140)
-	b.BackgroundColor3 = primary and PURPLE or Color3.fromRGB(40, 36, 56)
-	b.TextColor3 = Color3.new(1, 1, 1)
-	b.Font = Enum.Font.GothamBold
-	b.TextSize = 14
-	b.Text = text
-	b.AutoButtonColor = true
-	b.Parent = frame
-	corner(b, 6)
-	return b
-end
-local getKey = button("Get key", 0, false)
-local checkKey = button("Check key", 0.5, true)
-
-getKey.MouseButton1Click:Connect(function()
-	if GET_KEY_LINK == "" then
-		status.Text = "No key link set up yet: ask in the server for a key"
-		return
+-- the key window: the Saturn UI library itself (the same one the menu uses; the menu's own copy replaces it)
+local okUi, Library = pcall(function()
+	local okRemote, remote = pcall(function()
+		return loadstring(game:HttpGet(LIBRARY_LOADER), "=Saturn loader")()
+	end)
+	if okRemote and type(remote) == "table" then
+		return remote
 	end
-	if type(setclipboard) == "function" then
-		pcall(setclipboard, GET_KEY_LINK)
-		status.TextColor3 = Color3.fromRGB(140, 220, 160)
-		status.Text = "Key link copied: open it in your browser"
-	else
-		status.Text = GET_KEY_LINK
-	end
+	return loadstring(readfile(LIBRARY_CACHE), "=Saturn")()
 end)
+if not okUi or type(Library) ~= "table" then
+	warn("[Saturn] couldn't load the UI: run it again with your key first: script_key = \"YOUR KEY\";")
+	return
+end
+Library.Lowercase = false
+pcall(Library.SetFolder, Library, "Saturn/Key")
+local Window = Library:CreateWindow({
+	Title = "Saturn",
+	Subtitle = entry[2],
+	Footer = "Saturn · Key",
+	FooterRight = "v1.0",
+	Width = 560,
+	Height = 300,
+	ToggleKey = "RightControl",
+})
+local Tab = Window:AddTab("Key", "lock")
+local Enter = Tab:AddLeftGroupbox("Enter your key")
+Enter:AddInput("SaturnKeyInput", { Text = "Key", Default = "", Placeholder = "Paste your key here" })
+local status = Enter:AddLabel("Paste your key, then check it.", true)
+local function say(text)
+	pcall(status.SetText, status, text)
+end
 local busy, lastTry = false, 0
-checkKey.MouseButton1Click:Connect(function()
-	-- (one check every 3 s at most: the key server is not to be spammed)
-	if busy or os.clock() - lastTry < 3 then
-		return
-	end
-	busy, lastTry = true, os.clock()
-	status.TextColor3 = Color3.fromRGB(170, 165, 190)
-	status.Text = "Checking..."
-	local valid, message = check(box.Text)
-	if valid then
-		status.TextColor3 = Color3.fromRGB(140, 220, 160)
-		status.Text = message
-		task.wait(0.4)
-		gui:Destroy()
-		start(box.Text)
-	else
-		status.TextColor3 = Color3.fromRGB(255, 120, 140)
-		status.Text = message
-	end
-	busy = false
-end)
+Enter:AddButton({
+	Text = "Check key",
+	Func = function()
+		-- (one check every 3 s at most: the key server is not to be spammed)
+		if busy or os.clock() - lastTry < 3 then
+			return
+		end
+		busy, lastTry = true, os.clock()
+		local key = Library.Options.SaturnKeyInput and Library.Options.SaturnKeyInput.Value or ""
+		say("Checking...")
+		local valid, message = check(key)
+		say(message)
+		busy = false
+		if valid then
+			pcall(Library.Notify, Library, { Title = "Saturn", Description = "Key accepted: loading " .. entry[2], Time = 4 })
+			task.wait(0.6)
+			pcall(Library.Unload, Library)
+			start(key)
+		end
+	end,
+})
+local Get = Tab:AddRightGroupbox("Get a key")
+Get:AddLabel("Open the key link in your browser, finish the steps, then paste the key on the left.", true)
+Get:AddButton({
+	Text = "Copy key link",
+	Func = function()
+		if GET_KEY_LINK == "" then
+			pcall(Library.Notify, Library, { Title = "Saturn", Description = "No key link yet: ask in the server for a key", Time = 5 })
+			return
+		end
+		if type(setclipboard) == "function" then
+			pcall(setclipboard, GET_KEY_LINK)
+			pcall(Library.Notify, Library, { Title = "Saturn", Description = "Key link copied: open it in your browser", Time = 5 })
+		else
+			pcall(Library.Notify, Library, { Title = "Saturn", Description = GET_KEY_LINK, Time = 10 })
+		end
+	end,
+})
+Get:AddLabel("Your key is remembered on this device, so you only enter it once.", true)
+pcall(Tab.Select, Tab)
