@@ -4,7 +4,7 @@
 -- Keys: Luarmor's key check library (sdkapi-public.luarmor.net/library.lua). A saved / preset key is checked
 -- and used; otherwise a Saturn window (the same UI library as the menu) asks for one. A good key is saved in
 -- the executor's workspace (saturn_key.txt), so after a teleport or rejoin the line just runs.
-local GET_KEY_LINK = "" -- the Luarmor key link (https://ads.luarmor.net/get_key?for=...): copied by "Get key"
+local GET_KEY_LINK = "https://ads.luarmor.net/get_key?for=Saturn_Hub_Key-RrEImuDSQDVn" -- the Luarmor key link (https://ads.luarmor.net/get_key?for=...): copied by "Get key"
 local KEY_FILE = "saturn_key.txt"
 local LIBRARY_LOADER = "https://raw.githubusercontent.com/tntntnv2-afk/saturn-/main/loader.lua"
 local LIBRARY_CACHE = "Saturn/library_cache.lua"
