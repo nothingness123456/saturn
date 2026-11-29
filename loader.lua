@@ -14,6 +14,7 @@ local GAMES = {
 	[10419211403] = { "5aed8a35edc9e5e61cb7c03ac11cd62a", "Unbound Cultivation" },
 	[2655311011] = { "a903a3ae5752b16a7c45c62a0f9487b8", "Anime Dimensions" },
 	[2493491482] = { "a903a3ae5752b16a7c45c62a0f9487b8", "Anime Dimensions" },
+	[4658598196] = { "9a956a5e7030096665654d1f28c1e83c", "AOT Revolution" },
 }
 local entry = GAMES[game.GameId]
 if not entry then
