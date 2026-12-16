@@ -9,6 +9,7 @@ local GAMES = {
 	[4658598196] = { "9a956a5e7030096665654d1f28c1e83c", "AOT Revolution" },
 	[10774764208] = { "0ba28d3a7098f2ff6478e9a9aa5c57e6", "Anime Pixel Legends" },
 	[10778875696] = { "aac95690228c4f223167e38105ef10d8", "Rob Rush" },
+	[10310616158] = { "a6fe34ee3baa4e301ad984fbdb837c68", "Tale of Cultivation" },
 }
 do
 	local started = os.clock()
@@ -36,6 +37,7 @@ for _ = 1, 10 do
 end]]
 G.SaturnAD_Loader = RELOAD
 G.SaturnAPLLoader = RELOAD
+G.SaturnTOCLoader = RELOAD
 local function saturnScreen(subtitle)
 	local G = getgenv()
 	local running = G.SaturnScreen
