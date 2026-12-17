@@ -276,10 +276,6 @@ local function saturnScreen(subtitle)
 	return screen
 end
 
-local isAD = entry[2] == "Anime Dimensions"
-local hidden = isAD and pcall(function()
-	assert(readfile("Saturn/AD/loading_screen.txt") == "0")
-end)
 local screen
 local function show()
 	local ok, made = pcall(saturnScreen, entry[2])
@@ -292,9 +288,6 @@ local function step(value, text)
 	if screen then
 		pcall(screen.Set, screen, value, text)
 	end
-end
-if isAD and not hidden then
-	show()
 end
 step(0.03, "Connecting")
 local okLib, api
@@ -347,21 +340,9 @@ local function start(key)
 	G.script_key = key
 	pcall(writefile, KEY_FILE, key)
 	step(0.12, "Loading " .. entry[2])
-	if screen and (hidden or not isAD) then
+	if screen then
 		task.delay(1, function()
 			pcall(screen.Done, screen)
-		end)
-	elseif screen then
-		local before = G.SaturnADRuntime
-		task.spawn(function()
-			while not screen.Closed do
-				local now = G.SaturnADRuntime
-				if type(now) == "table" and now ~= before and now.Ready then
-					pcall(screen.Done, screen)
-					return
-				end
-				task.wait(0.5)
-			end
 		end)
 	end
 	api.load_script()
