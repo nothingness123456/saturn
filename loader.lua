@@ -2,7 +2,7 @@ local GET_KEY_LINK = "https://ads.luarmor.net/get_key?for=Saturn_Hub_Key-RrEImuD
 local KEY_FILE = "saturn_key.txt"
 local GAMES = {
 	[10778033190] = { "1a81b0221817c78571e047c159f88c8a", "Anime Champions X" },
-	[126053292546368] = { "45eaa6ddec2bb0014ae36075b3663cef", "Fearless Contract" },
+	[10768266283] = { "45eaa6ddec2bb0014ae36075b3663cef", "Fearless Contract" },
 	[10419211403] = { "5aed8a35edc9e5e61cb7c03ac11cd62a", "Unbound Cultivation" },
 	[2655311011] = { "a903a3ae5752b16a7c45c62a0f9487b8", "Anime Dimensions" },
 	[2493491482] = { "a903a3ae5752b16a7c45c62a0f9487b8", "Anime Dimensions" },
