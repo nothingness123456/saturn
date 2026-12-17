@@ -38,6 +38,7 @@ end]]
 G.SaturnAD_Loader = RELOAD
 G.SaturnAPLLoader = RELOAD
 G.SaturnTOCLoader = RELOAD
+G.SaturnFCLoader = RELOAD
 local function saturnScreen(subtitle)
 	local G = getgenv()
 	local running = G.SaturnScreen
