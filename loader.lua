@@ -11,6 +11,7 @@ local GAMES = {
 	[10778875696] = { "aac95690228c4f223167e38105ef10d8", "Rob Rush" },
 	[10310616158] = { "a6fe34ee3baa4e301ad984fbdb837c68", "Tale of Cultivation" },
 	[10773907070] = { "939a9c0303ce062c02ee3c04840679ab", "RoChess!" },
+	[601130232] = { "07016d728d5c617e5c9a552617a77b34", "Bee Swarm Simulator" },
 }
 do
 	local started = os.clock()
